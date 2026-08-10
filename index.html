@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดเก็บราคาประมูล - Thai Union</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a2a4e;
+            --accent: #ffc107;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --text-primary: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Baloo 2', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a2a4e 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #2d3e5f 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tab:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+
+        .nav-tab.active {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .tab-icon {
+            font-size: 1.2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-input input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2d3e5f;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mat-code {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .common-code {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .img-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            color: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .img-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        .spec-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.4rem 0.8rem;
+            background: var(--bg-light);
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .spec-link:hover {
+            background: var(--accent);
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .date-range {
+            background: var(--bg-light);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: #ffb300;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Baloo 2', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input[type="file"] {
+            padding: 0.5rem;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+            max-width: 200px;
+            border: 2px solid var(--border);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-light);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--accent);
+            background: rgba(255, 193, 7, 0.05);
+        }
+
+        .file-input-label input[type="file"] {
+            display: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .wish-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .wish-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .wish-item-title {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .wish-item-desc {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .wish-item-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-tag {
+            background: var(--bg-light);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            color: var(--text-light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+
+            .modal-content {
+                max-width: 90%;
+            }
+
+            .filter-group {
+                flex-direction: column;
+            }
+
+            .search-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✨ E-catalog for MRO categories</h1>
+    </div>
+
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('search')">
+                <span class="tab-icon">🔍</span> Search Item
+            </button>
+            <button class="nav-tab" onclick="switchTab('review')">
+                <span class="tab-icon">📋</span> Review
+            </button>
+            <button class="nav-tab" onclick="switchTab('wishlist')">
+                <span class="tab-icon">⭐</span> Raise Gap (Wish List)
+            </button>
+            <button class="nav-tab" onclick="switchTab('update')">
+                <span class="tab-icon">✅</span> TU Review & Update
+            </button>
+        </div>
+
+        <!-- Tab 1: Search Item -->
+        <div id="search" class="tab-content active">
+            <div class="search-box">
+                <div class="filter-group">
+                    <input type="text" id="searchInput" placeholder="ค้นหาโดย Mat Code, Common Code, หรือรายละเอียด..." 
+                           style="flex: 1; padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 8px;">
+                    <button class="btn btn-primary" onclick="performSearch()">🔍 ค้นหา</button>
+                    <button class="btn btn-secondary" onclick="resetSearch()">↺ รีเซ็ต</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalItems">0</div>
+                    <div class="stat-label">จำนวนรายการทั้งหมด</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeItems">0</div>
+                    <div class="stat-label">รายการใช้งาน</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="expiredItems">0</div>
+                    <div class="stat-label">หมดอายุ</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%">Mat Code</th>
+                            <th style="width: 8%">รูปภาพ</th>
+                            <th style="width: 12%">Common Code</th>
+                            <th>รายละเอียด</th>
+                            <th style="width: 12%">ราคา</th>
+                            <th style="width: 15%">ช่วงวันที่</th>
+                            <th style="width: 15%">เอกสาร</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 2: Review -->
+        <div id="review" class="tab-content">
+            <div class="search-box">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">📋 ตรวจสอบเอกสาร Spec Sheet & Quotation</h3>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem;">เลือกรายการเพื่อดูเอกสารอ้างอิง</p>
+                
+                <div class="filter-group">
+                    <select id="reviewSelect" style="flex: 1; padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 8px;">
+                        <option value="">-- เลือกรายการ --</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="viewReviewDocuments()">เปิดเอกสาร</button>
+                </div>
+            </div>
+
+            <div id="reviewContent" style="display: none; margin-top: 2rem;">
+                <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
+                    <h3 style="color: var(--primary); margin-bottom: 1.5rem;" id="reviewItemName"></h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <div id="specSheetBox" style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s;" onclick="downloadDocument('spec')">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">📄</div>
+                            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Spec Sheet</h4>
+                            <p style="color: var(--text-light); font-size: 0.9rem;">คลิ๊กเพื่อเปิดดู</p>
+                        </div>
+                        
+                        <div id="quotationBox" style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s;" onclick="downloadDocument('quotation')">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">💰</div>
+                            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Quotation</h4>
+                            <p style="color: var(--text-light); font-size: 0.9rem;">คลิ๊กเพื่อเปิดดู</p>
+                        </div>
+                    </div>
+
+                    <div id="noDocuments" style="text-align: center; padding: 2rem; color: var(--text-light);">
+                        ยังไม่มีเอกสารสำหรับรายการนี้
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Wish List -->
+        <div id="wishlist" class="tab-content">
+            <div class="search-box">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">⭐ Raise Gap - บันทึกรายการใหม่</h3>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem;">ใส่รายการที่ต้องการใช้แต่ยังไม่มีในระบบ เพื่อให้ส่วนกลางจัดหามาประมูล</p>
+                
+                <button class="btn btn-accent" style="background: var(--success); color: white;" onclick="openWishListModal()">➕ เพิ่มรายการใหม่</button>
+            </div>
+
+            <div id="wishListContainer" style="margin-top: 2rem;">
+                <div id="noWishList" class="no-data">ยังไม่มีรายการใหม่</div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Update -->
+        <div id="update" class="tab-content">
+            <div class="search-box">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">✅ TU Review & Update Data</h3>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem;">อัพเดท Specification, Quotation, และราคาล่าสุด</p>
+                
+                <button class="btn btn-primary" onclick="openUpdateModal()">📝 อัพเดทข้อมูล</button>
+            </div>
+
+            <div id="updateHistory" style="margin-top: 2rem;">
+                <h4 style="color: var(--primary); margin-bottom: 1rem;">📊 ประวัติการอัพเดท</h4>
+                <div id="updateList" class="no-data">ยังไม่มีประวัติการอัพเดท</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add to Wish List -->
+    <div id="wishListModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ เพิ่มรายการใหม่</h2>
+                <button class="modal-close" onclick="closeWishListModal()">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label>รายละเอียดสินค้า *</label>
+                <input type="text" id="wishItemDesc" placeholder="เช่น Ball Bearing 6000-2Z">
+            </div>
+
+            <div class="form-group">
+                <label>Mat Code (ถ้ามี)</label>
+                <input type="text" id="wishItemMatCode" placeholder="เช่น FG-104">
+            </div>
+
+            <div class="form-group">
+                <label>Common Code (ถ้ามี)</label>
+                <input type="text" id="wishItemCommonCode" placeholder="เช่น 1001">
+            </div>
+
+            <div class="form-group">
+                <label>ระบุไว้ที่ใดในการประมูล</label>
+                <select id="wishItemPlant">
+                    <option value="">-- เลือกสถานที่ --</option>
+                    <option value="TFM">TFM</option>
+                    <option value="TUM">TUM</option>
+                    <option value="TAC">TAC</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>หมายเหตุเพิ่มเติม</label>
+                <textarea id="wishItemNotes" placeholder="ข้อมูลเพิ่มเติมที่เป็นประโยชน์..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeWishListModal()">ยกเลิก</button>
+                <button class="btn btn-success" onclick="addToWishList()">✅ ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Spec Sheet Viewer -->
+    <div id="specSheetModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>📄 Spec Sheet</h2>
+                <button class="modal-close" onclick="closeSpecSheetModal()">✕</button>
+            </div>
+
+            <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h3 id="specItemName" style="color: var(--primary); margin-bottom: 0.5rem;"></h3>
+                <p id="specItemCode" style="color: var(--text-light); font-size: 0.9rem;"></p>
+            </div>
+
+            <div id="specSheetContent">
+                <div style="text-align: center; padding: 2rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">Technical Specification Sheet</h3>
+                    
+                    <table style="width: 100%; border-collapse: collapse; background: white; margin-bottom: 2rem;">
+                        <tr>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left; font-weight: 600; background: var(--bg-light); width: 40%;">Product Code</td>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="specProductCode"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left; font-weight: 600; background: var(--bg-light);">Description</td>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="specDescription"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left; font-weight: 600; background: var(--bg-light);">Specifications</td>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="specDetails"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left; font-weight: 600; background: var(--bg-light);">Material</td>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="specMaterial"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left; font-weight: 600; background: var(--bg-light);">Standards</td>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="specStandards"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left; font-weight: 600; background: var(--bg-light);">Warranty</td>
+                            <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="specWarranty"></td>
+                        </tr>
+                    </table>
+
+                    <div id="specImageSection" style="margin: 2rem 0;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;">Product Image</h4>
+                        <div id="specImage" style="background: var(--bg-light); padding: 2rem; border-radius: 8px; text-align: center; color: var(--text-light);">
+                            📷 ไม่มีรูปภาพ
+                        </div>
+                    </div>
+
+                    <div style="text-align: left; background: white; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;">📋 หมายเหตุเพิ่มเติม</h4>
+                        <p id="specNotes" style="color: var(--text-light); line-height: 1.6;">ไม่มีหมายเหตุเพิ่มเติม</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeSpecSheetModal()">ปิด</button>
+                <button class="btn btn-primary" onclick="downloadSpecSheet()">⬇️ ดาวน์โหลด PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Quotation Viewer -->
+    <div id="quotationModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>💰 Quotation</h2>
+                <button class="modal-close" onclick="closeQuotationModal()">✕</button>
+            </div>
+
+            <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h3 id="quoteItemName" style="color: var(--primary); margin-bottom: 0.5rem;"></h3>
+                <p id="quoteItemCode" style="color: var(--text-light); font-size: 0.9rem;"></p>
+            </div>
+
+            <div id="quotationContent">
+                <div style="text-align: center; padding: 2rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 1.5rem;">QUOTATION</h3>
+                    
+                    <div style="background: white; border: 2px solid var(--border); border-radius: 8px; overflow: hidden;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead style="background: var(--primary); color: white;">
+                                <tr>
+                                    <th style="padding: 1rem; text-align: left; border: 1px solid var(--border);">Description</th>
+                                    <th style="padding: 1rem; text-align: center; border: 1px solid var(--border);">Qty</th>
+                                    <th style="padding: 1rem; text-align: right; border: 1px solid var(--border);">Unit Price</th>
+                                    <th style="padding: 1rem; text-align: right; border: 1px solid var(--border);">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 1rem; border: 1px solid var(--border); text-align: left;" id="quoteDesc"></td>
+                                    <td style="padding: 1rem; border: 1px solid var(--border); text-align: center;">1</td>
+                                    <td style="padding: 1rem; border: 1px solid var(--border); text-align: right;" id="quotePrice"></td>
+                                    <td style="padding: 1rem; border: 1px solid var(--border); text-align: right;" id="quoteAmount"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div style="padding: 1.5rem; text-align: right; border-top: 2px solid var(--border);">
+                            <div style="display: grid; grid-template-columns: 1fr 200px; gap: 1rem;">
+                                <div></div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                        <strong>Subtotal:</strong>
+                                        <span id="quoteSubtotal"></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                        <strong>Tax (7%):</strong>
+                                        <span id="quoteTax"></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; font-size: 1.2rem; font-weight: 700; color: var(--accent);">
+                                        <strong>Total:</strong>
+                                        <span id="quoteTotal"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem; background: white; padding: 1.5rem; border-radius: 8px; text-align: left; border: 1px solid var(--border);">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;">📌 Terms & Conditions</h4>
+                        <ul style="color: var(--text-light); line-height: 1.8; list-style-position: inside;">
+                            <li>Payment Term: Net 30 days</li>
+                            <li>Delivery: 2-3 weeks from order date</li>
+                            <li>Warranty: 1 year from delivery date</li>
+                            <li>Valid until: <span id="quoteValidDate"></span></li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; background: var(--bg-light); padding: 1.5rem; border-radius: 8px;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;">📝 Supplier Information</h4>
+                        <p style="color: var(--text-light); margin: 0.5rem 0;">
+                            <strong>Supplier:</strong> <span id="quoteSupplier"></span>
+                        </p>
+                        <p style="color: var(--text-light); margin: 0.5rem 0;">
+                            <strong>Contact:</strong> <span id="quoteContact"></span>
+                        </p>
+                        <p style="color: var(--text-light); margin: 0.5rem 0;">
+                            <strong>Email:</strong> <span id="quoteEmail"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeQuotationModal()">ปิด</button>
+                <button class="btn btn-primary" onclick="downloadQuotation()">⬇️ ดาวน์โหลด PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Update Item -->
+    <div id="updateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📝 อัพเดทข้อมูล</h2>
+                <button class="modal-close" onclick="closeUpdateModal()">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label>เลือกรายการ *</label>
+                <select id="updateItemSelect">
+                    <option value="">-- เลือกรายการ --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>รูปสินค้า</label>
+                <label class="file-input-label">
+                    📷 เลือกรูปภาพ
+                    <input type="file" id="updateProductImage" accept="image/*" onchange="previewImage(event)">
+                </label>
+                <div id="imagePreview"></div>
+            </div>
+
+            <div class="form-group">
+                <label>ราคา (บาท)</label>
+                <input type="number" id="updatePrice" placeholder="เช่น 1500.50" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label>ช่วงวันที่ (เริ่ม)</label>
+                <input type="date" id="updateStartDate">
+            </div>
+
+            <div class="form-group">
+                <label>ช่วงวันที่ (สิ้นสุด)</label>
+                <input type="date" id="updateEndDate">
+            </div>
+
+            <div class="form-group">
+                <label>อัพเดท Spec Sheet</label>
+                <input type="file" id="updateSpecFile" accept=".pdf,.doc,.docx">
+                <small style="color: var(--text-light);">PDF หรือ Word documents เท่านั้น</small>
+            </div>
+
+            <div class="form-group">
+                <label>อัพเดท Quotation</label>
+                <input type="file" id="updateQuotationFile" accept=".pdf,.doc,.docx">
+                <small style="color: var(--text-light);">PDF หรือ Word documents เท่านั้น</small>
+            </div>
+
+            <div class="form-group">
+                <label>หมายเหตุ</label>
+                <textarea id="updateNotes" placeholder="หมายเหตุอัพเดท..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeUpdateModal()">ยกเลิก</button>
+                <button class="btn btn-success" onclick="submitUpdate()">✅ บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const sampleItems = [
+            {
+                id: 1,
+                matCode: '1001',
+                commonCode: 'FG-001',
+                description: 'Ball Bearing 6000-2Z',
+                imageUrl: '⚙️',
+                startDate: '2026-01-01',
+                endDate: '2026-12-31',
+                price: 1500.50,
+                specSheet: 'spec_1001.pdf',
+                quotation: 'quote_1001.pdf',
+                status: 'active'
+            },
+            {
+                id: 2,
+                matCode: '1002',
+                commonCode: 'FG-002',
+                description: 'Toothed Gear 20T',
+                imageUrl: '⚙️',
+                startDate: '2026-01-01',
+                endDate: '2026-12-31',
+                price: 850.00,
+                specSheet: 'spec_1002.pdf',
+                quotation: 'quote_1002.pdf',
+                status: 'active'
+            },
+            {
+                id: 3,
+                matCode: '1003',
+                commonCode: 'FG-003',
+                description: 'Threaded Bolt M8x50',
+                imageUrl: '🔩',
+                startDate: '2026-01-01',
+                endDate: '2026-12-31',
+                price: 45.00,
+                specSheet: 'spec_1003.pdf',
+                quotation: 'quote_1003.pdf',
+                status: 'active'
+            },
+            {
+                id: 4,
+                matCode: '1004',
+                commonCode: 'FG-004',
+                description: 'O-Ring 25x2.5',
+                imageUrl: '◯',
+                startDate: '2025-01-01',
+                endDate: '2025-12-31',
+                price: 12.50,
+                specSheet: 'spec_1004.pdf',
+                quotation: 'quote_1004.pdf',
+                status: 'expired'
+            }
+        ];
+
+        let wishListItems = [];
+        let updateHistory = [];
+        let filteredItems = [...sampleItems];
+
+        // Initialize
+        function init() {
+            loadItemsTable();
+            updateStats();
+            populateSelects();
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.nav-tab').classList.add('active');
+        }
+
+        // Search Function
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            if (!query) {
+                filteredItems = [...sampleItems];
+            } else {
+                filteredItems = sampleItems.filter(item => 
+                    item.matCode.includes(query) ||
+                    item.commonCode.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query)
+                );
+            }
+
+            loadItemsTable();
+        }
+
+        function resetSearch() {
+            document.getElementById('searchInput').value = '';
+            filteredItems = [...sampleItems];
+            loadItemsTable();
+        }
+
+        function loadItemsTable() {
+            const tbody = document.getElementById('itemsTableBody');
+            tbody.innerHTML = '';
+
+            if (filteredItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">ไม่พบรายการที่ตรงกับการค้นหา</td></tr>';
+                return;
+            }
+
+            filteredItems.forEach(item => {
+                const isExpired = new Date(item.endDate) < new Date();
+                const statusBadge = isExpired ? 
+                    '<span class="badge badge-danger">หมดอายุ</span>' : 
+                    '<span class="badge badge-success">ใช้งาน</span>';
+
+                let docsHtml = '<div style="display: flex; flex-direction: column; gap: 0.5rem;">';
+                if (item.specSheet) docsHtml += `<a href="#" class="spec-link" style="font-size: 0.9rem; padding: 0.4rem 0.8rem; cursor: pointer;" onclick="openSpecSheetViewer({id: ${item.id}, matCode: '${item.matCode}', commonCode: '${item.commonCode}', description: '${item.description}', price: ${item.price}, imageUrl: '${item.imageUrl}'}); return false;">📄 Spec</a>`;
+                if (item.quotation) docsHtml += `<a href="#" class="spec-link" style="font-size: 0.9rem; padding: 0.4rem 0.8rem; cursor: pointer;" onclick="openQuotationViewer({id: ${item.id}, matCode: '${item.matCode}', commonCode: '${item.commonCode}', description: '${item.description}', price: ${item.price}, imageUrl: '${item.imageUrl}'}); return false;">💰 Quote</a>`;
+                if (!item.specSheet && !item.quotation) docsHtml += '<span style="color: var(--text-light); font-size: 0.9rem;">-</span>';
+                docsHtml += '</div>';
+
+                const row = `
+                    <tr>
+                        <td><span class="mat-code">${item.matCode}</span></td>
+                        <td><div class="img-icon">${item.imageUrl}</div></td>
+                        <td><span class="common-code">${item.commonCode}</span></td>
+                        <td>${item.description}</td>
+                        <td><strong>฿${item.price.toLocaleString('th-TH', {minimumFractionDigits: 2})}</strong></td>
+                        <td><span class="date-range">${item.startDate.split('-')[0]}/${item.startDate.split('-')[1]} - ${item.endDate.split('-')[0]}/${item.endDate.split('-')[1]}</span></td>
+                        <td>${docsHtml}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateStats() {
+            const total = sampleItems.length;
+            const active = sampleItems.filter(i => new Date(i.endDate) >= new Date()).length;
+            const expired = total - active;
+
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('activeItems').textContent = active;
+            document.getElementById('expiredItems').textContent = expired;
+        }
+
+        function populateSelects() {
+            let reviewHTML = '<option value="">-- เลือกรายการ --</option>';
+            let updateHTML = '<option value="">-- เลือกรายการ --</option>';
+
+            sampleItems.forEach(item => {
+                const label = `${item.matCode} - ${item.description}`;
+                reviewHTML += `<option value="${item.id}">${label}</option>`;
+                updateHTML += `<option value="${item.id}">${label}</option>`;
+            });
+
+            document.getElementById('reviewSelect').innerHTML = reviewHTML;
+            document.getElementById('updateItemSelect').innerHTML = updateHTML;
+        }
+
+        // Review Modal
+        let currentReviewItem = null;
+
+        function viewReviewDocuments() {
+            const itemId = document.getElementById('reviewSelect').value;
+            if (!itemId) {
+                alert('กรุณาเลือกรายการ');
+                return;
+            }
+
+            const item = sampleItems.find(i => i.id == itemId);
+            currentReviewItem = item;
+            document.getElementById('reviewContent').style.display = 'block';
+            document.getElementById('reviewItemName').textContent = `${item.matCode} - ${item.description}`;
+
+            const specBox = document.getElementById('specSheetBox');
+            const quotationBox = document.getElementById('quotationBox');
+            const noDocsBox = document.getElementById('noDocuments');
+
+            if (item.specSheet || item.quotation) {
+                noDocsBox.style.display = 'none';
+                if (item.specSheet) {
+                    specBox.style.display = 'block';
+                    specBox.onclick = () => openSpecSheetViewer(item);
+                } else {
+                    specBox.style.display = 'none';
+                }
+                
+                if (item.quotation) {
+                    quotationBox.style.display = 'block';
+                    quotationBox.onclick = () => openQuotationViewer(item);
+                } else {
+                    quotationBox.style.display = 'none';
+                }
+            } else {
+                noDocsBox.style.display = 'block';
+                specBox.style.display = 'none';
+                quotationBox.style.display = 'none';
+            }
+        }
+
+        function downloadDocument(type) {
+            const itemId = document.getElementById('reviewSelect').value;
+            const item = sampleItems.find(i => i.id == itemId);
+            
+            if (type === 'spec') {
+                openSpecSheetViewer(item);
+            } else if (type === 'quotation') {
+                openQuotationViewer(item);
+            }
+        }
+
+        // Spec Sheet Viewer
+        function openSpecSheetViewer(item) {
+            currentReviewItem = item;
+            document.getElementById('specItemName').textContent = item.description;
+            document.getElementById('specItemCode').textContent = `Mat Code: ${item.matCode} | Common Code: ${item.commonCode}`;
+            document.getElementById('specProductCode').textContent = item.matCode;
+            document.getElementById('specDescription').textContent = item.description;
+            
+            // Sample specification details
+            const specs = {
+                1001: 'Size: 40mm x 60mm, Material: Chrome Steel, Tolerance: ±0.05mm',
+                1002: 'Teeth: 20T, Module: 2.0, Material: Steel, Bore: 15mm',
+                1003: 'Length: 50mm, Thread: M8x1.25, Material: Carbon Steel',
+                1004: 'Size: 25mm x 2.5mm, Material: Nitrile'
+            };
+            
+            document.getElementById('specDetails').textContent = specs[item.matCode] || 'Standard specifications available';
+            document.getElementById('specMaterial').textContent = 'Premium Grade A Material';
+            document.getElementById('specStandards').textContent = 'ISO 9001:2015, ISO 14001:2015';
+            document.getElementById('specWarranty').textContent = '1 Year Manufacturing Defects';
+            document.getElementById('specNotes').textContent = 'Certified by international quality standards. All products undergo rigorous quality control tests.';
+            
+            // Show image
+            if (item.imageUrl && item.imageUrl !== '⚙️' && item.imageUrl !== '🔩' && item.imageUrl !== '◯') {
+                document.getElementById('specImage').innerHTML = `<img src="${item.imageUrl}" style="max-width: 300px; height: auto;">`;
+            } else {
+                document.getElementById('specImage').innerHTML = `<div style="font-size: 3rem;">${item.imageUrl}</div>`;
+            }
+            
+            document.getElementById('specSheetModal').classList.add('active');
+        }
+
+        function closeSpecSheetModal() {
+            document.getElementById('specSheetModal').classList.remove('active');
+        }
+
+        function downloadSpecSheet() {
+            if (currentReviewItem) {
+                const fileName = `${currentReviewItem.commonCode}_${currentReviewItem.description}_Spec_Sheet.pdf`;
+                
+                // Get the spec details from the displayed content
+                const productCode = document.getElementById('specProductCode').textContent;
+                const description = document.getElementById('specDescription').textContent;
+                const specifications = document.getElementById('specDetails').textContent;
+                const material = document.getElementById('specMaterial').textContent;
+                const standards = document.getElementById('specStandards').textContent;
+                const warranty = document.getElementById('specWarranty').textContent;
+                const notes = document.getElementById('specNotes').textContent;
+                
+                // Create HTML content that matches the modal display
+                const htmlContent = `
+                    <!DOCTYPE html>
+                    <html lang="th">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>${fileName}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; color: #1e293b; line-height: 1.6; }
+                            h1 { font-size: 24px; font-weight: 600; margin-bottom: 10px; }
+                            .item-code { font-size: 12px; color: #64748b; margin-bottom: 30px; }
+                            h2 { font-size: 16px; font-weight: 600; color: #1a2a4e; margin-top: 30px; margin-bottom: 15px; }
+                            table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+                            th, td { padding: 12px; text-align: left; border: 1px solid #e2e8f0; }
+                            th { background-color: #f8fafc; font-weight: 600; width: 35%; }
+                            .notes { background-color: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 20px; }
+                            .image-section { text-align: center; margin: 30px 0; }
+                            .image-section p { font-size: 60px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Technical Specification Sheet</h1>
+                        <div class="item-code">Mat Code: ${currentReviewItem.matCode} | Common Code: ${currentReviewItem.commonCode}</div>
+                        
+                        <h2>Specification Details</h2>
+                        <table>
+                            <tr>
+                                <th>Product Code</th>
+                                <td>${productCode}</td>
+                            </tr>
+                            <tr>
+                                <th>Description</th>
+                                <td>${description}</td>
+                            </tr>
+                            <tr>
+                                <th>Specifications</th>
+                                <td>${specifications}</td>
+                            </tr>
+                            <tr>
+                                <th>Material</th>
+                                <td>${material}</td>
+                            </tr>
+                            <tr>
+                                <th>Standards</th>
+                                <td>${standards}</td>
+                            </tr>
+                            <tr>
+                                <th>Warranty</th>
+                                <td>${warranty}</td>
+                            </tr>
+                        </table>
+                        
+                        <h2>Product Image</h2>
+                        <div class="image-section">
+                            <p>${currentReviewItem.imageUrl}</p>
+                        </div>
+                        
+                        <h2>หมายเหตุเพิ่มเติม</h2>
+                        <div class="notes">${notes}</div>
+                    </body>
+                    </html>
+                `;
+                
+                // Create blob and download
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName.replace('.pdf', '.html');
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                alert(`✅ ดาวน์โหลด: ${fileName.replace('.pdf', '.html')}`);
+            }
+        }
+
+        // Quotation Viewer
+        function openQuotationViewer(item) {
+            currentReviewItem = item;
+            document.getElementById('quoteItemName').textContent = item.description;
+            document.getElementById('quoteItemCode').textContent = `Mat Code: ${item.matCode} | Common Code: ${item.commonCode}`;
+            document.getElementById('quoteDesc').textContent = item.description;
+            
+            const price = item.price;
+            const formattedPrice = `฿${price.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+            document.getElementById('quotePrice').textContent = formattedPrice;
+            document.getElementById('quoteAmount').textContent = formattedPrice;
+            
+            const tax = price * 0.07;
+            const total = price + tax;
+            
+            document.getElementById('quoteSubtotal').textContent = formattedPrice;
+            document.getElementById('quoteTax').textContent = `฿${tax.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+            document.getElementById('quoteTotal').textContent = `฿${total.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+            
+            // Valid date 30 days from now
+            const validDate = new Date();
+            validDate.setDate(validDate.getDate() + 30);
+            document.getElementById('quoteValidDate').textContent = validDate.toLocaleDateString('th-TH');
+            
+            // Sample supplier info
+            const suppliers = {
+                1001: { name: 'V.S. Industry Tires Co., Ltd.', contact: '+66-2-123-4567', email: 'sales@vsindustry.co.th' },
+                1002: { name: 'Thai Gear Manufacturing', contact: '+66-3-456-7890', email: 'info@thaigearmfg.co.th' },
+                1003: { name: 'Thai Hardware Supply', contact: '+66-4-789-0123', email: 'order@thaihardware.co.th' },
+                1004: { name: 'Seal & Component Ltd.', contact: '+66-5-012-3456', email: 'service@sealcomponent.co.th' }
+            };
+            
+            const supplier = suppliers[item.matCode] || { name: 'Thai Supplier Co.', contact: '+66-2-000-0000', email: 'info@supplier.co.th' };
+            document.getElementById('quoteSupplier').textContent = supplier.name;
+            document.getElementById('quoteContact').textContent = supplier.contact;
+            document.getElementById('quoteEmail').textContent = supplier.email;
+            
+            document.getElementById('quotationModal').classList.add('active');
+        }
+
+        function closeQuotationModal() {
+            document.getElementById('quotationModal').classList.remove('active');
+        }
+
+        function downloadQuotation() {
+            if (currentReviewItem) {
+                const fileName = `${currentReviewItem.commonCode}_${currentReviewItem.description}_Quotation.pdf`;
+                
+                const price = currentReviewItem.price;
+                const tax = price * 0.07;
+                const total = price + tax;
+                const formattedPrice = `฿${price.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+                const formattedTax = `฿${tax.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+                const formattedTotal = `฿${total.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+                
+                // Get supplier info
+                const suppliers = {
+                    1001: { name: 'V.S. Industry Tires Co., Ltd.', contact: '+66-2-123-4567', email: 'sales@vsindustry.co.th' },
+                    1002: { name: 'Thai Gear Manufacturing', contact: '+66-3-456-7890', email: 'info@thaigearmfg.co.th' },
+                    1003: { name: 'Thai Hardware Supply', contact: '+66-4-789-0123', email: 'order@thaihardware.co.th' },
+                    1004: { name: 'Seal & Component Ltd.', contact: '+66-5-012-3456', email: 'service@sealcomponent.co.th' }
+                };
+                const supplier = suppliers[currentReviewItem.matCode] || { name: 'Thai Supplier Co.', contact: '+66-2-000-0000', email: 'info@supplier.co.th' };
+                
+                // Valid date 30 days from now
+                const validDate = new Date();
+                validDate.setDate(validDate.getDate() + 30);
+                const validDateStr = validDate.toLocaleDateString('th-TH');
+                
+                // Create HTML content that matches the modal display
+                const htmlContent = `
+                    <!DOCTYPE html>
+                    <html lang="th">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>${fileName}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; color: #1e293b; line-height: 1.6; }
+                            h1 { font-size: 28px; font-weight: 600; margin-bottom: 10px; text-align: center; }
+                            .item-info { text-align: center; margin-bottom: 30px; }
+                            .item-name { font-size: 18px; font-weight: 600; }
+                            .item-code { font-size: 12px; color: #64748b; }
+                            table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+                            th, td { padding: 12px; text-align: left; border: 1px solid #e2e8f0; }
+                            th { background-color: #1a2a4e; color: white; font-weight: 600; }
+                            .total-section { margin: 30px 0; }
+                            .total-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+                            .total-amount { font-weight: 700; font-size: 18px; color: #ffc107; }
+                            .terms { background-color: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0; }
+                            .terms h3 { margin-top: 0; }
+                            .terms ul { margin: 10px 0; padding-left: 20px; }
+                            .supplier-info { background-color: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>QUOTATION</h1>
+                        
+                        <div class="item-info">
+                            <div class="item-name">${currentReviewItem.description}</div>
+                            <div class="item-code">Mat Code: ${currentReviewItem.matCode} | Common Code: ${currentReviewItem.commonCode}</div>
+                        </div>
+                        
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th style="text-align: center; width: 15%;">Qty</th>
+                                    <th style="text-align: right; width: 20%;">Unit Price</th>
+                                    <th style="text-align: right; width: 20%;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${currentReviewItem.description}</td>
+                                    <td style="text-align: center;">1</td>
+                                    <td style="text-align: right;">${formattedPrice}</td>
+                                    <td style="text-align: right;">${formattedPrice}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="total-section">
+                            <div style="text-align: right; width: 100%;">
+                                <div class="total-row">
+                                    <span style="margin-right: 50px;"><strong>Subtotal:</strong></span>
+                                    <span style="width: 150px; text-align: right;">${formattedPrice}</span>
+                                </div>
+                                <div class="total-row">
+                                    <span style="margin-right: 50px;"><strong>Tax (7%):</strong></span>
+                                    <span style="width: 150px; text-align: right;">${formattedTax}</span>
+                                </div>
+                                <div class="total-row" style="border-top: 2px solid #ffc107; padding-top: 10px;">
+                                    <span style="margin-right: 50px; font-size: 16px;"><strong>Total:</strong></span>
+                                    <span style="width: 150px; text-align: right; font-size: 16px;" class="total-amount">${formattedTotal}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="terms">
+                            <h3>📌 Terms & Conditions</h3>
+                            <ul>
+                                <li>Payment Term: Net 30 days</li>
+                                <li>Delivery: 2-3 weeks from order date</li>
+                                <li>Warranty: 1 year from delivery date</li>
+                                <li>Valid until: ${validDateStr}</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="supplier-info">
+                            <h3>📝 Supplier Information</h3>
+                            <p><strong>Supplier:</strong> ${supplier.name}</p>
+                            <p><strong>Contact:</strong> ${supplier.contact}</p>
+                            <p><strong>Email:</strong> ${supplier.email}</p>
+                        </div>
+                    </body>
+                    </html>
+                `;
+                
+                // Create blob and download
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName.replace('.pdf', '.html');
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                alert(`✅ ดาวน์โหลด: ${fileName.replace('.pdf', '.html')}`);
+            }
+        }
+
+        // Image Preview
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const previewDiv = document.getElementById('imagePreview');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewDiv.innerHTML = `
+                        <div class="image-preview">
+                            <img src="${e.target.result}" alt="Product Image">
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewDiv.innerHTML = '';
+            }
+        }
+
+        // Wish List Modal
+        function openWishListModal() {
+            document.getElementById('wishListModal').classList.add('active');
+        }
+
+        function closeWishListModal() {
+            document.getElementById('wishListModal').classList.remove('active');
+            document.getElementById('wishItemDesc').value = '';
+            document.getElementById('wishItemMatCode').value = '';
+            document.getElementById('wishItemCommonCode').value = '';
+            document.getElementById('wishItemPlant').value = '';
+            document.getElementById('wishItemNotes').value = '';
+        }
+
+        function addToWishList() {
+            const desc = document.getElementById('wishItemDesc').value.trim();
+            if (!desc) {
+                alert('กรุณาใส่รายละเอียดสินค้า');
+                return;
+            }
+
+            const wishItem = {
+                id: Date.now(),
+                description: desc,
+                matCode: document.getElementById('wishItemMatCode').value || '-',
+                commonCode: document.getElementById('wishItemCommonCode').value || '-',
+                plant: document.getElementById('wishItemPlant').value || '-',
+                notes: document.getElementById('wishItemNotes').value,
+                createdDate: new Date().toLocaleDateString('th-TH'),
+                status: 'pending'
+            };
+
+            wishListItems.push(wishItem);
+            renderWishList();
+            closeWishListModal();
+            alert('✅ บันทึกรายการใหม่สำเร็จ!');
+        }
+
+        function renderWishList() {
+            const container = document.getElementById('wishListContainer');
+            
+            if (wishListItems.length === 0) {
+                container.innerHTML = '<div id="noWishList" class="no-data">ยังไม่มีรายการใหม่</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            wishListItems.forEach(item => {
+                const html = `
+                    <div class="wish-item">
+                        <div class="wish-item-header">
+                            <div class="wish-item-title">${item.description}</div>
+                            <span class="badge badge-warning">⏳ รอการอัพเดท</span>
+                        </div>
+                        <div class="wish-item-desc">
+                            Mat Code: <strong>${item.matCode}</strong> | Common Code: <strong>${item.commonCode}</strong>
+                        </div>
+                        ${item.notes ? `<div class="wish-item-desc">หมายเหตุ: ${item.notes}</div>` : ''}
+                        <div class="wish-item-meta">
+                            <span class="meta-tag">🏭 ${item.plant}</span>
+                            <span class="meta-tag">📅 ${item.createdDate}</span>
+                            <button class="btn btn-small btn-secondary" onclick="removeWishItem(${item.id})">ลบ</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function removeWishItem(id) {
+            if (confirm('ต้องการลบรายการนี้หรือไม่?')) {
+                wishListItems = wishListItems.filter(i => i.id !== id);
+                renderWishList();
+            }
+        }
+
+        // Update Modal
+        function openUpdateModal() {
+            document.getElementById('updateModal').classList.add('active');
+        }
+
+        function closeUpdateModal() {
+            document.getElementById('updateModal').classList.remove('active');
+            document.getElementById('updateItemSelect').value = '';
+            document.getElementById('updateProductImage').value = '';
+            document.getElementById('updatePrice').value = '';
+            document.getElementById('updateStartDate').value = '';
+            document.getElementById('updateEndDate').value = '';
+            document.getElementById('updateSpecFile').value = '';
+            document.getElementById('updateQuotationFile').value = '';
+            document.getElementById('updateNotes').value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+        }
+
+        function submitUpdate() {
+            const itemId = document.getElementById('updateItemSelect').value;
+            if (!itemId) {
+                alert('กรุณาเลือกรายการ');
+                return;
+            }
+
+            const price = document.getElementById('updatePrice').value;
+            const startDate = document.getElementById('updateStartDate').value;
+            const endDate = document.getElementById('updateEndDate').value;
+            const notes = document.getElementById('updateNotes').value;
+
+            const update = {
+                id: Date.now(),
+                itemId: itemId,
+                price: price || 'ไม่เปลี่ยน',
+                startDate: startDate || 'ไม่เปลี่ยน',
+                endDate: endDate || 'ไม่เปลี่ยน',
+                notes: notes,
+                updatedDate: new Date().toLocaleDateString('th-TH'),
+                updatedBy: 'TU Admin'
+            };
+
+            updateHistory.push(update);
+            renderUpdateHistory();
+            closeUpdateModal();
+            alert('✅ บันทึกการอัพเดทสำเร็จ!');
+        }
+
+        function renderUpdateHistory() {
+            const container = document.getElementById('updateList');
+            
+            if (updateHistory.length === 0) {
+                container.innerHTML = '<div class="no-data">ยังไม่มีประวัติการอัพเดท</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            updateHistory.forEach(update => {
+                const item = sampleItems.find(i => i.id == update.itemId);
+                const html = `
+                    <div class="wish-item" style="border-left-color: var(--success);">
+                        <div class="wish-item-header">
+                            <div class="wish-item-title">${item.matCode} - ${item.description}</div>
+                            <span class="badge badge-success">✅ อัพเดทแล้ว</span>
+                        </div>
+                        <div class="wish-item-meta">
+                            <span class="meta-tag">💰 ราคา: ${update.price}</span>
+                            <span class="meta-tag">📅 วันที่: ${update.updatedDate}</span>
+                            <span class="meta-tag">👤 ${update.updatedBy}</span>
+                        </div>
+                        ${update.notes ? `<div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); color: var(--text-light); font-size: 0.9rem;">หมายเหตุ: ${update.notes}</div>` : ''}
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
